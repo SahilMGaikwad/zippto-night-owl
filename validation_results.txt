@@ -1,0 +1,13 @@
+Q01: PASS — [{"delivered_orders": 316981}]
+Q02: PASS — [{"city": "Bengaluru", "net_gmv": 32123771.74, "rank": 1}, {"city": "Mumbai", "net_gmv": 29164027.49, "rank": 2}, {"city": "Gurugram", "net_gmv": 17017372.66, "rank": 3}, {"city": "Hyderabad", "net_gmv": 16815852.52, "rank": 4}]
+Q03: PASS — [{"night_pct": 16.890390615106547}]
+Q04: PASS — [{"band": "Night", "aov": 475.0759724636179}, {"band": "Day", "aov": 575.3007707278472}]
+Q05: PASS — [{"band": "Night", "on_time_pct": 80.31216985311659}, {"band": "Day", "on_time_pct": 66.58401612378188}]
+Q06: PASS — [{"band": "Night", "margin_per_order": -21.521774515216503}, {"band": "Day", "margin_per_order": 97.17427785265656}]
+Q07: PASS — [{"city": "Hyderabad", "margin_per_night_order": -52.14308919185932}]
+Q08: PASS — [{"repeat_pct": 85.71587867975022}]
+Q09: PASS — [{"band": "Night", "refund_pct": 2.7187524107068457}, {"band": "Day", "refund_pct": 1.8103980846463241}]
+Q10: PASS — [{"duplicate_rows_removed": 3702}]
+Q11: PASS — [{"raw_utc_rows": 102224}]
+Q12: PASS — [{"free_delivery": 0.74670584889563, "control": 0.6501291742416994, "lift_pct": 14.854997818945147}]
+All 12 answers match. Fixed store cost reconciled independently: INR 2,060,800.

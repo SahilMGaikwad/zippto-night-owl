@@ -1,4 +1,4 @@
-# Zippto Night Owl | Decision Intelligence
+# Zippto Night Owl: the economics of overnight delivery
 
 **[Live dashboard](https://zippto-night-owl-sahil.streamlit.app/) · [Download CFO report and SQL answers](https://raw.githubusercontent.com/SahilMGaikwad/zippto-night-owl/main/Zippto_Night_Owl_Report.pdf) · [SQL queries](answers.sql)**
 
@@ -7,6 +7,34 @@ A reproducible decision analysis for the India AI Open Data Analyst (Gen AI) Bui
 ## Decision
 
 Do not scale the blanket free-delivery offer. Retain a selective, paid pilot in near-break-even Bengaluru and Mumbai, and reassess operating hours in Gurugram and Hyderabad. Night contribution/order is INR -21.52 versus day INR +97.17. Free delivery lifts night orders/assigned user by 14.85% (95% CI 10.09–19.83%) but reduces allocated night contribution/user by INR 19.17, and the novelty effect fades.
+
+## Evidence at a glance
+
+| Measure | Day | Night |
+| --- | ---: | ---: |
+| Delivered orders (post-launch) | 144,383 | 29,343 |
+| Gross AOV | ₹575.30 | ₹475.08 |
+| On-time delivery | 66.58% | 80.31% |
+| Contribution per order | +₹97.17 | −₹21.52 |
+| Refund rate | 1.81% | 2.72% |
+
+Night orders represent 16.89% of delivered orders after launch. The experiment increased frequency, not demonstrably conversion or basket size. Week 16 frequency lift was approximately zero. A full rollout is not justified by these eight weeks.
+
+## Reconciliation and reproducibility
+
+All 12 SQL answers were independently recomputed directly from the official raw CSVs using Python's standard library, without importing the primary ETL or analysis modules. The reconciliation uses the store dimension for canonical cities, explicit UTC offset conversion, and subtracts the entire fixed night-store bill at the aggregate level rather than allocating it to individual orders. All 12 answers matched; the independent fixed-cost total is ₹2,060,800.
+
+- [Independent validation script](validate_raw.py)
+- [Recorded validation results](validation_results.txt)
+- [SQL answer queries](answers.sql)
+
+After rebuilding from the official source, run:
+
+```bash
+python validate_raw.py data/raw outputs/answers.csv
+```
+
+These checks establish internal consistency; the official evaluator's answer key is not available.
 
 ## Run locally (Mac / Linux / Windows)
 
@@ -47,6 +75,7 @@ The downloader uses the official competition URL in `prepare.py`. Alternatively 
 | `outputs/experiment.csv` / `novelty.csv` | Effect sizes, tests, CIs, weekly lift |
 | `Zippto_Night_Owl_Report.pdf` | Submission report, CFO memo as page 1 |
 | `test_analysis.py` | Regression and independent pandas checks |
+| `validate_raw.py` | Separate raw CSV reconciliation of all 12 answers |
 | `WALKTHROUGH.md` | Questions and explanations for the entrant |
 | `DEPLOY.md` | Public repo, dashboard, report checklist |
 
