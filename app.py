@@ -1,6 +1,6 @@
 """Interactive executive dashboard. Run: streamlit run app.py"""
 from pathlib import Path
-import json,re
+import json,re,html
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -11,13 +11,41 @@ from analyze import QUERIES
 
 st.set_page_config(page_title="Zippto | Night Owl",page_icon="🌙",layout="wide")
 st.markdown("""<style>
-.block-container{max-width:1550px;padding-top:2rem;padding-bottom:2rem}
-[data-testid=stMetric]{background:#fff;border:1px solid #dce7ed;border-radius:13px;padding:14px;min-height:113px}
-[data-testid=stMetricValue]{font-size:1.85rem;color:#142B3C}
-h1,h2,h3{letter-spacing:-.035em} 
-[data-testid=stSidebar]{border-right:1px solid #dce7ed}
+:root {--navy:#172942;--muted:#617487;--line:#E1E8EF;--teal:#087F8C;--coral:#C85D48;}
+.stApp {background:#F3F6F9;color:#172942}
+[data-testid=stHeader] {background:#F3F6F9}
+.block-container {max-width:1550px;padding-top:2.25rem;padding-bottom:2rem;padding-left:2.1rem;padding-right:2.1rem}
+[data-testid=stSidebar] {background:#F9FBFD;border-right:1px solid #D8E3EB}
+[data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:.65rem}
+[data-testid=stSidebar] [role=radiogroup] label {padding:.4rem .5rem;border-radius:7px}
+[data-testid=stSidebar] [role=radiogroup] label:has(input:checked) {background:#DFEEF1;color:#055965;font-weight:650}
+[data-baseweb=tag] {background-color:#147F89!important;color:#fff!important}
+[data-testid=stMetric] {background:#fff;border:1px solid #DCE6ED;border-radius:11px;padding:14px 12px;min-height:96px;box-shadow:0 2px 4px #142B3C07}
+[data-testid=stMetricLabel] p {font-size:.79rem;font-weight:650;color:#526678}
+[data-testid=stMetricValue] {font-size:1.67rem;font-weight:650;color:#172942;letter-spacing:-.035em}
+[data-testid=stVerticalBlockBorderWrapper] {background:#fff;border-radius:12px}
+h1 {font-size:2.05rem!important;letter-spacing:-.04em;color:#172942}
+h2,h3,h4 {letter-spacing:-.025em;color:#172942}
+[data-testid=stCaptionContainer] p {color:#617487}
+[data-testid=stMarkdownContainer] a {color:#087F8C}
+.zo-hero {background:linear-gradient(112deg,#162A43 0%,#213D55 100%);color:#fff;border-radius:17px;padding:23px 28px 24px;margin-bottom:4px;box-shadow:0 5px 14px #17294215}
+.zo-kicker {color:#8ED9DB;font-size:.75rem;letter-spacing:.10em;font-weight:700;text-transform:uppercase;margin-bottom:8px}
+.zo-hero h2 {font-size:1.85rem!important;font-weight:730;color:#fff!important;margin:0 0 6px;padding:0;line-height:1.17;letter-spacing:-.04em}
+.zo-hero p {color:#D9E6EE;font-size:.93rem;margin:0 0 17px;max-width:1000px}
+.zo-evidence {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.zo-evidence div {padding:13px 14px;border:1px solid #ffffff26;border-radius:10px;background:#ffffff0a}
+.zo-evidence strong {display:block;color:#fff;font-size:1.55rem;line-height:1.15;letter-spacing:-.04em}
+.zo-evidence span {display:block;color:#CBDCE9;font-size:.76rem;line-height:1.35;margin-top:5px}
+.zo-evidence .loss {color:#FFC4B5}
+.zo-evidence .gain {color:#9CE3D8}
+.zo-brand {border-radius:12px;background:#172942;padding:13px 14px;color:#fff;margin-bottom:8px}
+.zo-brand strong {font-size:1.1rem;letter-spacing:.025em;display:block;line-height:1.1}
+.zo-brand span {font-size:.73rem;color:#A9C9D7;display:block;margin-top:5px}
+.zo-scope {font-size:.81rem;color:#526678;border-left:3px solid #087F8C;padding:7px 11px;background:#E9F2F5;border-radius:0 7px 7px 0}
+@media(max-width:800px){.block-container{padding-left:1rem;padding-right:1rem}.zo-hero{padding:20px}.zo-evidence{grid-template-columns:1fr}.zo-hero h2{font-size:1.45rem!important}}
 </style>""",unsafe_allow_html=True)
 PALETTE=['#087F8C','#D66A46','#4D7298','#9A8C98']
+BANDS={'Day':'#087F8C','Night':'#C85D48'}
 @st.cache_data(show_spinner="Loading verified analysis")
 def load_data():
     # Ship precomputed small, reproducible data; no secrets or runtime external APIs.
@@ -36,17 +64,20 @@ def read_json(name):return json.loads((OUT/name).read_text())
 post=o[o.since_launch]
 cities=sorted(o.city.unique())
 groups=['control','free_delivery']
-st.sidebar.markdown("## ZIPPTO · NIGHT OWL")
-st.sidebar.caption("Decision intelligence / India AI Open")
+st.sidebar.markdown('''<div class="zo-brand"><strong>ZIPPTO / NIGHT OWL</strong><span>Decision intelligence · India AI Open</span></div>''',unsafe_allow_html=True)
 page=st.sidebar.radio("Explore",["Executive overview","Unit economics","Experiment","Data quality","12 answers + SQL","Forecast & behavior","Ask the data"],label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.markdown("#### Dashboard filters")
-city=st.sidebar.multiselect("City",cities,default=cities)
-band=st.sidebar.multiselect("Hour band",['Night','Day'],default=['Night','Day'])
-week=st.sidebar.slider("Study week",1,16,(9,16),format="Week %d")
-group=st.sidebar.multiselect("Experiment group",groups,default=groups,format_func=lambda g:g.replace('_',' ').title())
+def reset_filters():
+    for key,value in {'city':cities,'band':['Night','Day'],'week':(9,16),'group':groups,'store':'All stores'}.items():
+        st.session_state[key]=value
+st.sidebar.button("Reset filters",on_click=reset_filters,width="stretch")
+city=st.sidebar.multiselect("City",cities,default=cities,key="city")
+band=st.sidebar.multiselect("Hour band",['Night','Day'],default=['Night','Day'],key='band')
+week=st.sidebar.slider("Study week",1,16,(9,16),format="Week %d",key="week")
+group=st.sidebar.multiselect("Experiment group",groups,default=groups,format_func=lambda g:g.replace('_',' ').title(),key='group')
 stores=sorted(o.loc[o.city.isin(city),'store_id'].unique())
-store=st.sidebar.selectbox("Drill down · store",["All stores"]+stores)
+store=st.sidebar.selectbox("Drill down · store",["All stores"]+stores,key="store")
 st.sidebar.caption("IST · W9 = launch on 28 Sep 2026. Experiment labels before launch are retrospective, not exposure.")
 f=o[o.city.isin(city)&o.band.isin(band)&o.week.between(*week)&o.experiment_group.isin(group)]
 if store!="All stores":f=f[f.store_id.eq(store)]
@@ -60,11 +91,44 @@ def money(x):return f"₹{x:,.2f}"
 def cr(x):return f"₹{x/1e7:,.2f} cr"
 def pct(x):return f"{x:.2f}%"
 def repeat_rate(d):return 100*(d.groupby('customer_id').size()>=2).mean() if len(d) else np.nan
-def chart(fig):
-    fig.update_layout(template='plotly_white',margin=dict(l=10,r=12,t=12,b=10),font=dict(color='#142B3C'),legend_title_text='')
+def chart(fig,height=330):
+    fig.update_layout(template='plotly_white',height=height,paper_bgcolor='#FFFFFF',plot_bgcolor='#FFFFFF',
+        margin=dict(l=8,r=12,t=18,b=24),font=dict(color='#526678',size=12),legend_title_text='',
+        legend=dict(orientation='h',yanchor='bottom',y=1.01,xanchor='right',x=1),hoverlabel=dict(bgcolor='white',font_size=13))
+    fig.update_xaxes(gridcolor='#EAF0F4',linecolor='#D8E3EB',automargin=True)
+    fig.update_yaxes(gridcolor='#EAF0F4',zerolinecolor='#8FA4B4',automargin=True)
     st.plotly_chart(fig,width="stretch",config={'displayModeBar':False})
 def heading(title,sub):
     st.title(title);st.caption(sub)
+def section(title,sub=None):
+    st.markdown(f"#### {title}")
+    if sub:st.caption(sub)
+def signed_currency(x):
+    return ("−" if x<0 else "+")+f"₹{abs(x):,.2f}"
+def launch_brief():
+    # Global study results, deliberately independent of sidebar filters.
+    night=post[post.band.eq('Night')]
+    day=post[post.band.eq('Day')]
+    ncm=(night.margin.sum()-ledger.zero_order_cost.sum())/len(night)
+    dcm=day.margin.mean()
+    ex=read_csv('experiment.csv')
+    freq=ex.loc[ex.metric.eq('Night orders / assigned user')].iloc[0]
+    muser=ex.loc[ex.metric.eq('Night margin / assigned user (INR)')].iloc[0]
+    return f"""<section class="zo-hero"><div class="zo-kicker">Executive decision · full launch cohort / weeks 9–16</div>
+    <h2>Retain a targeted night pilot. End blanket free delivery.</h2>
+    <p>Night demand is meaningful, but the waiver increases frequency at the expense of contribution. Prioritize Bengaluru and Mumbai for a paid pilot; review costly store hours in Hyderabad and Gurugram.</p>
+    <div class="zo-evidence">
+    <div><strong class="loss">{signed_currency(ncm)}</strong><span>Night contribution per order · day {signed_currency(dcm)}</span></div>
+    <div><strong class="gain">+{freq.lift_pct:.2f}%</strong><span>Night frequency lift · 95% CI {freq.lift_ci_low:.1f}%–{freq.lift_ci_high:.1f}%</span></div>
+    <div><strong class="loss">{signed_currency(muser.difference)}</strong><span>Incremental night contribution per assigned user</span></div>
+    </div></section>"""
+def cohort_label():
+    cities_text='All cities' if len(city)==len(cities) else ', '.join(city) or 'No cities'
+    bands_text='Day + Night' if len(band)==2 else ', '.join(band) or 'No hour bands'
+    group_text='Both experiment groups' if len(group)==2 else ', '.join(x.replace('_',' ').title() for x in group) or 'No groups'
+    label=f"{cities_text} · {bands_text} · Weeks {week[0]}–{week[1]} · {group_text} · {store}"
+    st.markdown(f'<div class="zo-scope"><b>Filtered view:</b> {html.escape(label)}</div>',unsafe_allow_html=True)
+
 def metrics(d):
     n=len(d)
     row=st.columns(6)
@@ -81,30 +145,52 @@ def grouped(d,keys):
     return x
 
 if page=="Executive overview":
-    heading("Night Owl | Executive overview","Can midnight delivery build a profitable habit? · Delivered orders · Filtered view")
+    heading("Night Owl | Executive overview","Midnight delivery decision • 16-week study • 28 September 2026 launch")
+    st.markdown(launch_brief(),unsafe_allow_html=True)
+    st.markdown("### Performance explorer")
+    cohort_label()
     metrics(f)
     if not len(f):st.warning("No orders match these filters. Change the selections.");st.stop()
-    st.markdown("### Demand and profitability")
-    a,b=st.columns([1.2,1])
+    a,b=st.columns([1.05,1])
     with a:
-        trend=grouped(f,['week','band']);chart(px.line(trend,x='week',y='orders',color='band',markers=True,color_discrete_sequence=PALETTE,labels={'week':'Study week','orders':'Delivered orders'}))
-        st.caption("Volume by study week; night launch begins in week 9.")
+        with st.container(border=True):
+            section("Demand by week","Delivered volume by time band")
+            trend=grouped(f,['week','band'])
+            fig=px.line(trend,x='week',y='orders',color='band',markers=True,color_discrete_map=BANDS,labels={'week':'Study week','orders':'Delivered orders'})
+            fig.update_traces(line_width=2.8,marker_size=7)
+            chart(fig,300)
     with b:
-        ec=grouped(f,['city','band'])
-        chart(px.bar(ec,x='city',y='margin_per_order',color='band',barmode='group',color_discrete_sequence=PALETTE,labels={'margin_per_order':'CM per order (₹)','city':'City'}))
-        st.caption("Contribution margin is revenue less variable costs and allocated night store cost.")
-    a,b=st.columns([1,1])
+        with st.container(border=True):
+            section("Profitability by city","Contribution margin per delivered order")
+            ec=grouped(f,['city','band'])
+            fig=px.bar(ec,x='city',y='margin_per_order',color='band',barmode='group',color_discrete_map=BANDS,labels={'margin_per_order':'CM / order (₹)','city':''})
+            fig.update_traces(hovertemplate='%{x}: ₹%{y:,.2f}<extra>%{fullData.name}</extra>')
+            chart(fig,300)
+    a,b=st.columns(2)
     with a:
-        hourly=grouped(f,['hour']);chart(px.bar(hourly,x='hour',y='orders',color_discrete_sequence=[PALETTE[0]],labels={'hour':'Hour (IST)','orders':'Orders'}))
+        with st.container(border=True):
+            section("Order volume by hour","Hour of original order in IST")
+            hourly=grouped(f,['hour']);hourly['time_band']=np.where(hourly.hour<4,'Night','Day')
+            chart(px.bar(hourly,x='hour',y='orders',color='time_band',color_discrete_map=BANDS,labels={'hour':'Hour (IST)','orders':'Orders'}),270)
     with b:
-        chart(px.line(hourly,x='hour',y='margin_per_order',markers=True,color_discrete_sequence=[PALETTE[1]],labels={'hour':'Hour (IST)','margin_per_order':'CM / order (₹)'}))
-    st.markdown("### Drill-down detail")
+        with st.container(border=True):
+            section("Hourly unit economics","Contribution margin per delivered order")
+            fig=px.line(hourly,x='hour',y='margin_per_order',markers=True,color_discrete_sequence=[PALETTE[0]],labels={'hour':'Hour (IST)','margin_per_order':'CM / order (₹)'})
+            fig.add_hline(y=0,line_dash='dash',line_color='#C85D48')
+            chart(fig,270)
+    st.markdown("### Store-level drill-down")
     t=grouped(f,['city','store_id','band']).drop(columns='ontime')
-    st.dataframe(t,column_config={'margin_per_order':st.column_config.NumberColumn('CM / order (₹)',format='%.2f'),'on_time_pct':st.column_config.NumberColumn('On-time %',format='%.2f')},hide_index=True,width="stretch")
+    config={'city':'City','store_id':'Store','band':'Hour band','orders':st.column_config.NumberColumn('Orders',format='%d'),
+            'margin_per_order':st.column_config.NumberColumn('CM / order (₹)',format='%.2f'),
+            'on_time_pct':st.column_config.NumberColumn('On-time %',format='%.2f')}
+    for name,label in [('gmv','Gross GMV (₹)'),('net_gmv','Net GMV (₹)'),('net_revenue','Net revenue (₹)'),('rider','Rider (₹)'),('packaging','Packaging (₹)'),('store','Night store (₹)'),('margin','Contribution (₹)'),('aov','AOV (₹)')]:
+        config[name]=st.column_config.NumberColumn(label,format='%.2f')
+    st.dataframe(t,column_config=config,hide_index=True,width="stretch")
     st.download_button("Download filtered store detail",t.to_csv(index=False),"store_detail.csv")
     st.caption("Repeat = customers with at least 2 orders within the selected cohort / customers with at least 1. Select Night and weeks 9–16 for Q8.")
 elif page=="Unit economics":
     heading("Unit economics","Trace every rupee from gross merchandise value to contribution margin. Filtered view.")
+    cohort_label()
     metrics(f)
     if not len(f):st.warning("No orders match these filters.");st.stop()
     n=len(f)
@@ -143,6 +229,16 @@ elif page=="Experiment":
     c[2].metric("Allocation check p",f"{checks['srm_p']:.3f}")
     c[3].metric("Pre-launch balance p",f"{checks['baseline_p']:.3f}")
     st.caption(f"City balance χ² p = {checks['city_p']:.3f}. No clear imbalance detected; this does not prove randomization.")
+    freq=exp.loc[exp.metric.eq('Night orders / assigned user')].iloc[0]
+    mu=exp.loc[exp.metric.eq('Night margin / assigned user (INR)')].iloc[0]
+    st.markdown("### Business impact of the waiver")
+    aa,bb=st.columns(2)
+    with aa:
+        st.metric("Night frequency lift",f"+{freq.lift_pct:.2f}%")
+        st.caption(f"95% CI: {freq.lift_ci_low:.2f}% to {freq.lift_ci_high:.2f}%")
+    with bb:
+        st.metric("Contribution change per assigned user",signed_currency(mu.difference))
+        st.caption(f"95% CI: ₹{mu.ci_low:.2f} to ₹{mu.ci_high:.2f}")
     st.markdown("### Intent-to-treat results")
     shown=exp.iloc[:7][['metric','free_delivery','control','difference','ci_low','ci_high','p_value']]
     st.dataframe(shown,hide_index=True,width="stretch",column_config={c:st.column_config.NumberColumn(c.replace('_',' ').title(),format='%.4f') for c in shown.columns[1:]})
@@ -165,9 +261,10 @@ elif page=="12 answers + SQL":
     heading("Verified business questions","Full official scope · answers are fixed, regardless of dashboard filters.")
     ans=read_csv('answers.csv')
     for _,r in ans.iterrows():
-        with st.expander(f"Q{r.question_number} · {r.question}",expanded=True):
+        with st.expander(f"Q{r.question_number} · {r.question}",expanded=(r.question_number==1)):
             st.dataframe(pd.DataFrame(json.loads(r.answer)).round(4),hide_index=True,width="stretch")
             st.code(r['query'],language='sql')
+    st.caption("Expand any question to review the calculated answer and exact SQL query.")
     st.download_button("Download answer table with SQL",ans.to_csv(index=False),"answers.csv")
 elif page=="Forecast & behavior":
     heading("Demand outlook & daytime habit","Full cohort · bonus analysis, not used as proof of causality")
@@ -195,4 +292,6 @@ else:
             st.markdown(f"**{row.question}**");st.dataframe(pd.DataFrame(json.loads(row.answer)).round(4),hide_index=True,width="stretch")
             st.code(row['query'],language='sql')
         else:st.warning("I couldn't match this to a verified intent. Try one of the examples above.")
-st.divider();st.caption("Zippto Night Owl • Official competition dataset v1.1 • Source queries and methodology in repository • INR • IST")
+st.divider()
+st.markdown("[Source repository](https://github.com/SahilMGaikwad/zippto-night-owl)  ·  [CFO report &amp; 12 answers](https://raw.githubusercontent.com/SahilMGaikwad/zippto-night-owl/main/Zippto_Night_Owl_Report.pdf)")
+st.caption("Official competition dataset v1.1 · INR · IST")

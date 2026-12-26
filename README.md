@@ -1,5 +1,7 @@
 # Zippto Night Owl | Decision Intelligence
 
+**[Live dashboard](https://zippto-night-owl-sahil.streamlit.app/) · [Download CFO report and SQL answers](https://raw.githubusercontent.com/SahilMGaikwad/zippto-night-owl/main/Zippto_Night_Owl_Report.pdf) · [SQL queries](answers.sql)**
+
 A reproducible decision analysis for the India AI Open Data Analyst (Gen AI) Build track. The official v1.1 dataset contains 340,249 raw rows. The canonical delivered cohort contains 316,981 orders.
 
 ## Decision
