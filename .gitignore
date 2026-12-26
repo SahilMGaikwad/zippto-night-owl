@@ -1,0 +1,9 @@
+data/raw/
+data/zippto.zip
+.venv/
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+outputs/analytics.sqlite
+
+outputs/

@@ -1,0 +1,10 @@
+Checks performed using official v1.1 data:
+PASS: every canonical duplicate group agrees on normalized timestamp, city and transaction fields.
+PASS: all 10,005 unique refund events linked to a delivered parent order.
+PASS: raw-to-delivered waterfall yields 316,981; no duplicate delivered IDs or required-field nulls.
+PASS: full 896-store-night grid costs INR 2,060,800 and reconciles with sum of allocated + zero-order store costs.
+PASS: four regression tests (boundary, waterfall, cost identity, independently computed pandas vs SQL).
+PASS: all seven Streamlit pages ran without exceptions using official data.
+PASS: Night filter 29,343 orders, INR -21.52 CM/order; Hyderabad Night 5,061 orders, INR -52.14 CM/order; empty filter and ask-data intent tested.
+PASS: PDF eight pages rendered and reviewed.
+NOT VERIFIED: public GitHub and Streamlit deployment or competition answer key. These require entrant account and evaluator.
