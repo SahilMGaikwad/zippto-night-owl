@@ -12,22 +12,21 @@ from analyze import QUERIES
 st.set_page_config(page_title="Zippto | Night Owl",page_icon="🌙",layout="wide")
 st.markdown("""<style>
 :root {--navy:#172942;--muted:#617487;--line:#E1E8EF;--teal:#087F8C;--coral:#C85D48;}
-.stApp {background:#F3F6F9;color:#172942}
-[data-testid=stHeader] {background:#F3F6F9}
+/* Streamlit owns background and foreground, so light/dark preferences never mix. */
 .block-container {max-width:1550px;padding-top:2.25rem;padding-bottom:2rem;padding-left:2.1rem;padding-right:2.1rem}
-[data-testid=stSidebar] {background:#F9FBFD;border-right:1px solid #D8E3EB}
+[data-testid=stSidebar] {border-right:1px solid #9DADB94D}
 [data-testid=stSidebar] [data-testid=stVerticalBlock] {gap:.65rem}
 [data-testid=stSidebar] [role=radiogroup] label {padding:.4rem .5rem;border-radius:7px}
-[data-testid=stSidebar] [role=radiogroup] label:has(input:checked) {background:#DFEEF1;color:#055965;font-weight:650}
+[data-testid=stSidebar] [role=radiogroup] label:has(input:checked) {background:#087F8C22;font-weight:650}
 [data-baseweb=tag] {background-color:#147F89!important;color:#fff!important}
 [data-testid=stMetric] {background:#fff;border:1px solid #DCE6ED;border-radius:11px;padding:14px 12px;min-height:96px;box-shadow:0 2px 4px #142B3C07}
 [data-testid=stMetricLabel] p {font-size:.79rem;font-weight:650;color:#526678}
 [data-testid=stMetricValue] {font-size:1.67rem;font-weight:650;color:#172942;letter-spacing:-.035em}
-[data-testid=stVerticalBlockBorderWrapper] {background:#fff;border-radius:12px}
-h1 {font-size:2.05rem!important;letter-spacing:-.04em;color:#172942}
-h2,h3,h4 {letter-spacing:-.025em;color:#172942}
-[data-testid=stCaptionContainer] p {color:#617487}
-[data-testid=stMarkdownContainer] a {color:#087F8C}
+[data-testid=stVerticalBlockBorderWrapper] {border-radius:12px}
+h1 {font-size:2.05rem!important;letter-spacing:-.04em}
+h2,h3,h4 {letter-spacing:-.025em}
+[data-testid=stCaptionContainer] p {opacity:1}
+
 .zo-hero {background:linear-gradient(112deg,#162A43 0%,#213D55 100%);color:#fff;border-radius:17px;padding:23px 28px 24px;margin-bottom:4px;box-shadow:0 5px 14px #17294215}
 .zo-kicker {color:#8ED9DB;font-size:.75rem;letter-spacing:.10em;font-weight:700;text-transform:uppercase;margin-bottom:8px}
 .zo-hero h2 {font-size:1.85rem!important;font-weight:730;color:#fff!important;margin:0 0 6px;padding:0;line-height:1.17;letter-spacing:-.04em}
@@ -93,11 +92,11 @@ def pct(x):return f"{x:.2f}%"
 def repeat_rate(d):return 100*(d.groupby('customer_id').size()>=2).mean() if len(d) else np.nan
 def chart(fig,height=330):
     fig.update_layout(template='plotly_white',height=height,paper_bgcolor='#FFFFFF',plot_bgcolor='#FFFFFF',
-        margin=dict(l=8,r=12,t=18,b=24),font=dict(color='#526678',size=12),legend_title_text='',
-        legend=dict(orientation='h',yanchor='bottom',y=1.01,xanchor='right',x=1),hoverlabel=dict(bgcolor='white',font_size=13))
-    fig.update_xaxes(gridcolor='#EAF0F4',linecolor='#D8E3EB',automargin=True)
-    fig.update_yaxes(gridcolor='#EAF0F4',zerolinecolor='#8FA4B4',automargin=True)
-    st.plotly_chart(fig,width="stretch",config={'displayModeBar':False})
+        margin=dict(l=8,r=12,t=18,b=24),font=dict(color='#24394D',size=13),legend_title_text='',
+        legend=dict(orientation='h',yanchor='bottom',y=1.01,xanchor='right',x=1),hoverlabel=dict(bgcolor='white',font=dict(color='#172942',size=13),bordercolor='#7B8EA0'))
+    fig.update_xaxes(gridcolor='#E1E8EF',linecolor='#B8C6D0',tickfont=dict(color='#24394D',size=12),title_font=dict(color='#24394D'),automargin=True)
+    fig.update_yaxes(gridcolor='#E1E8EF',zerolinecolor='#8FA4B4',tickfont=dict(color='#24394D',size=12),title_font=dict(color='#24394D'),automargin=True)
+    st.plotly_chart(fig,theme=None,width="stretch",config={'displayModeBar':False})
 def heading(title,sub):
     st.title(title);st.caption(sub)
 def section(title,sub=None):
